@@ -3,7 +3,7 @@
   "redirects": [
     {
       "source": "/",
-      "destination": "https://github.com/tiennm99/store-scraper-bot",
+      "destination": "https://t.me/MiTiStoreScraperBot",
       "permanent": false
     }
   ],
