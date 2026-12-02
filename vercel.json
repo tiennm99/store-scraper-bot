@@ -1,5 +1,12 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "redirects": [
+    {
+      "source": "/",
+      "destination": "https://github.com/tiennm99/store-scraper-bot",
+      "permanent": false
+    }
+  ],
   "crons": [
     { "path": "/api/cron", "schedule": "0 0 * * *" }
   ],
