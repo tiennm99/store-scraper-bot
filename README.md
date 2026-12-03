@@ -13,6 +13,7 @@ git history. Runs on Vercel serverless functions with Upstash Redis as the data 
 - **Multi-store tracking** — monitors Apple App Store and Google Play apps in a single bot
 - **Multi-group support** — each Telegram group manages its own tracked app list independently
 - **Daily reports** — 07:00 Asia/Saigon (00:00 UTC) cron; weekend-silent by default
+- **Auto-unsubscribe** — a group that blocked, removed or muted the bot, or was deleted or upgraded to a supergroup, is dropped from the daily report and the owner is told; its apps are kept for `/addgroup`
 - **Stale-update warnings** — alerts when an app hasn't shipped an update past N days (configurable per group via `/setdayswarning`)
 - **Admin-only commands** — add/remove apps and groups restricted to IDs in `ADMIN_IDS`
 - **Upstream response cache** — configurable TTL (default 10 min) reduces scraper API calls
@@ -80,6 +81,7 @@ Set these as Vercel environment variables (or in `.env.local` for local dev):
 | `TELEGRAM_BOT_USERNAME` | Yes | Bot username (without `@`) |
 | `TELEGRAM_WEBHOOK_SECRET` | Yes | ≥32 chars random string; verifies inbound Telegram calls |
 | `ADMIN_IDS` | Yes | Comma-separated Telegram user IDs with admin access |
+| `OWNER_ID` | No | Telegram user ID that gets operational warnings, such as an auto-unsubscribed group; unset means they are only logged |
 | `UPSTASH_REDIS_REST_URL` | Yes | Upstash REST endpoint (or `KV_REST_API_URL` from Vercel integration) |
 | `UPSTASH_REDIS_REST_TOKEN` | Yes | Upstash REST token (or `KV_REST_API_TOKEN` fallback) |
 | `KEY_PREFIX` | No | Redis key namespace (default: `store-scraper-bot:`) |

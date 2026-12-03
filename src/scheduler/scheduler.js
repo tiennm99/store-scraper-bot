@@ -1,6 +1,7 @@
 import { buildTable } from '../util/table.js';
 import { daysBetween, formatDateInTz, weekdayInTz } from '../util/time.js';
 import { resolveDaysWarning } from '../util/group-settings.js';
+import { isChatUnreachable } from '../bot/telegram-api.js';
 
 // One-shot daily check, invoked from api/cron.js. The cron schedule lives in
 // vercel.json ("0 0 * * *" UTC = 7am Asia/Ho_Chi_Minh).
@@ -85,8 +86,33 @@ async function checkGroup(groupId, silent, now, config, store, sender, appleScra
     return;
   }
   const message = buildReport(staleApple, staleGoogle);
-  if (silent) await sender.sendMessageSilent(groupId, message);
-  else await sender.sendMessage(groupId, message);
+  const err = silent
+    ? await sender.sendMessageSilent(groupId, message)
+    : await sender.sendMessage(groupId, message);
+  if (err && isChatUnreachable(err)) await unsubscribeGroup(groupId, err, config, store, sender);
+}
+
+// Drops an unreachable chat from the daily check and tells the owner. The
+// group's tracked apps stay stored, so /addgroup brings them back as they were.
+async function unsubscribeGroup(groupId, err, config, store, sender) {
+  const logger = config.logger;
+  await store.admin.removeGroup(groupId);
+  logger.warn({ groupId, err: err.message }, 'Group unreachable, unsubscribed');
+
+  if (config.ownerId === null) {
+    logger.warn({ groupId }, 'OWNER_ID not set, unsubscribe warning not sent');
+    return;
+  }
+  const newId = err.parameters?.migrate_to_chat_id;
+  let text = `⚠️ Unsubscribed group <code>${groupId}</code>: the daily report could not be delivered.\n`
+    + `Reason: ${escapeHtml(err.description || err.message)}`;
+  if (newId) text += `\nThe group moved to <code>${newId}</code>; run /addgroup ${newId} to subscribe it again (its apps stay under the old ID and must be added again).`;
+  else text += `\nIts apps are kept; run /addgroup ${groupId} to subscribe it again.`;
+  await sender.sendMessage(config.ownerId, text);
+}
+
+function escapeHtml(s) {
+  return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 }
 
 function buildReport(staleApple, staleGoogle) {

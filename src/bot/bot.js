@@ -7,6 +7,8 @@ export function createBot(config, store, appleScraper, googleScraper) {
   const api = createTelegramApi(config.telegramBotToken);
   const logger = config.logger;
 
+  // Each send returns null on success or the caught error, so callers that
+  // care (the daily check) can react while commands can ignore it.
   const sender = {
     async sendMessage(chatId, html) {
       try {
@@ -16,7 +18,9 @@ export function createBot(config, store, appleScraper, googleScraper) {
         });
       } catch (err) {
         logger.warn({ chatId, err: err.message }, 'send message failed');
+        return err;
       }
+      return null;
     },
     async sendMessageSilent(chatId, html) {
       try {
@@ -27,14 +31,18 @@ export function createBot(config, store, appleScraper, googleScraper) {
         });
       } catch (err) {
         logger.warn({ chatId, err: err.message }, 'send silent message failed');
+        return err;
       }
+      return null;
     },
     async sendDocument(chatId, filename, body) {
       try {
         await api.sendDocument(chatId, filename, body);
       } catch (err) {
         logger.warn({ chatId, err: err.message }, 'send document failed');
+        return err;
       }
+      return null;
     },
   };
 

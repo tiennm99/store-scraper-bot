@@ -23,10 +23,20 @@ export function loadConfig(env) {
     telegramWebhookSecret: env.TELEGRAM_WEBHOOK_SECRET,
     adminIds,
     creatorId: adminIds[0],
+    // Telegram user who gets operational warnings (e.g. auto-unsubscribed
+    // groups). Optional: unset means those warnings only go to the log.
+    ownerId: parseOwnerId(env.OWNER_ID),
     isAdmin: (userId) => adminIds.includes(Number(userId)),
     appCacheSeconds: Number(env.APP_CACHE_SECONDS ?? 600),
     numDaysWarningNotUpdated: Number(env.NUM_DAYS_WARNING_NOT_UPDATED ?? 30),
     timezone: 'Asia/Ho_Chi_Minh',
     logger: createLogger(),
   };
+}
+
+function parseOwnerId(raw) {
+  if (!raw) return null;
+  const id = Number.parseInt(raw, 10);
+  if (!Number.isFinite(id)) throw new Error('OWNER_ID must be a numeric Telegram user ID');
+  return id;
 }
